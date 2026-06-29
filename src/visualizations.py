@@ -1,0 +1,121 @@
+"""Visualization helpers for AI concept outputs."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+import math
+from typing import Any
+
+
+def has_knn_visualization(data: dict[str, Any]) -> bool:
+    sample_points = data.get("sample_points")
+    new_point = data.get("new_point")
+    return isinstance(sample_points, list) and len(sample_points) > 0 and isinstance(new_point, dict)
+
+
+def build_knn_figure(data: dict[str, Any], neighbor_count: int = 3):
+    """Build a Plotly scatter chart for KNN-style visualization data."""
+
+    import plotly.graph_objects as go
+
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for point in data.get("sample_points", []):
+        if not isinstance(point, dict):
+            continue
+        label = str(point.get("label", "未标注类别"))
+        grouped[label].append(point)
+
+    fig = go.Figure()
+    palette = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#f59e0b", "#0891b2"]
+
+    for index, (label, points) in enumerate(grouped.items()):
+        fig.add_trace(
+            go.Scatter(
+                x=[point.get("x") for point in points],
+                y=[point.get("y") for point in points],
+                mode="markers",
+                name=label,
+                marker={
+                    "size": 12,
+                    "color": palette[index % len(palette)],
+                    "line": {"width": 1, "color": "#ffffff"},
+                },
+                hovertemplate="x=%{x}<br>y=%{y}<extra>" + label + "</extra>",
+            )
+        )
+
+    new_point = data.get("new_point", {})
+    neighbors = _nearest_neighbors(data.get("sample_points", []), new_point, neighbor_count)
+    if neighbors:
+        line_x: list[Any] = []
+        line_y: list[Any] = []
+        for point in neighbors:
+            line_x.extend([new_point.get("x"), point.get("x"), None])
+            line_y.extend([new_point.get("y"), point.get("y"), None])
+        fig.add_trace(
+            go.Scatter(
+                x=line_x,
+                y=line_y,
+                mode="lines",
+                name=f"最近 {len(neighbors)} 个邻居",
+                line={"color": "#7c4dff", "width": 2, "dash": "dot"},
+                hoverinfo="skip",
+            )
+        )
+
+    predicted_label = str(new_point.get("predicted_label") or new_point.get("label") or "未知")
+    fig.add_trace(
+        go.Scatter(
+            x=[new_point.get("x")],
+            y=[new_point.get("y")],
+            mode="markers",
+            name=f"待分类样本 -> {predicted_label}",
+            marker={
+                "size": 20,
+                "symbol": "star",
+                "color": "#f97316",
+                "line": {"width": 2, "color": "#111827"},
+            },
+            hovertemplate="x=%{x}<br>y=%{y}<extra>预测类别: " + predicted_label + "</extra>",
+        )
+    )
+
+    fig.update_layout(
+        height=480,
+        margin={"l": 20, "r": 20, "t": 45, "b": 20},
+        title="KNN 分类过程可视化",
+        xaxis_title=str(data.get("x_axis_label") or "特征 1"),
+        yaxis_title=str(data.get("y_axis_label") or "特征 2"),
+        legend_title="样本类别",
+        plot_bgcolor="#f8fafc",
+        paper_bgcolor="#ffffff",
+        hovermode="closest",
+        dragmode="zoom",
+    )
+    fig.update_xaxes(showgrid=True, gridcolor="#e5e7eb", zeroline=False)
+    fig.update_yaxes(showgrid=True, gridcolor="#e5e7eb", zeroline=False)
+    return fig
+
+
+def _nearest_neighbors(points: list[Any], new_point: dict[str, Any], neighbor_count: int) -> list[dict[str, Any]]:
+    if not isinstance(new_point, dict):
+        return []
+    try:
+        new_x = float(new_point.get("x"))
+        new_y = float(new_point.get("y"))
+    except (TypeError, ValueError):
+        return []
+
+    distances: list[tuple[float, dict[str, Any]]] = []
+    for point in points:
+        if not isinstance(point, dict):
+            continue
+        try:
+            point_x = float(point.get("x"))
+            point_y = float(point.get("y"))
+        except (TypeError, ValueError):
+            continue
+        distances.append((math.dist((new_x, new_y), (point_x, point_y)), point))
+
+    distances.sort(key=lambda item: item[0])
+    return [point for _, point in distances[: max(0, neighbor_count)]]
