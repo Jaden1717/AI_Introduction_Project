@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import html as html_lib
+import re
 import textwrap
 
 import streamlit as st
@@ -234,6 +235,96 @@ def inject_page_style() -> None:
         """,
         unsafe_allow_html=True,
     )
+    st.markdown(f"<style>{build_page_css()}</style>", unsafe_allow_html=True)
+
+
+def build_page_css() -> str:
+    return """
+    section[data-testid="stSidebar"] input,
+    section[data-testid="stSidebar"] textarea,
+    section[data-testid="stSidebar"] [data-baseweb="input"] input {
+        background: #1a1a1c !important;
+        color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
+        border-color: rgba(255,255,255,0.18) !important;
+        caret-color: #7dd3fc !important;
+    }
+    section[data-testid="stSidebar"] div[data-baseweb="select"] > div,
+    section[data-testid="stSidebar"] div[data-baseweb="select"] div {
+        background-color: #1a1a1c !important;
+        color: #f8fafc !important;
+        border-color: rgba(255,255,255,0.18) !important;
+    }
+    section[data-testid="stSidebar"] div[data-baseweb="select"] span,
+    section[data-testid="stSidebar"] div[data-baseweb="select"] svg {
+        color: #f8fafc !important;
+        fill: #f8fafc !important;
+    }
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] small {
+        color: #d4d4d8 !important;
+    }
+    textarea[aria-label="输入想学习的 AI 概念或问题"] {
+        background: #111827 !important;
+        color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
+        border: 1px solid rgba(125, 211, 252, 0.26) !important;
+        border-radius: 8px !important;
+        box-shadow: inset 0 0 0 1px rgba(41, 98, 255, 0.12);
+    }
+    textarea[aria-label="输入想学习的 AI 概念或问题"]::placeholder {
+        color: #71717a !important;
+        -webkit-text-fill-color: #71717a !important;
+    }
+    .concept-input-card + .section-eyebrow {
+        margin-top: 0.15rem;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"]:has(.concept-input-card) {
+        background:
+            linear-gradient(145deg, rgba(21,24,33,0.98), rgba(14,17,23,0.98)) padding-box,
+            linear-gradient(137deg, rgba(125,211,252,0.42), rgba(124,77,255,0.3)) border-box !important;
+        border: 1px solid transparent !important;
+        box-shadow: 0 18px 48px rgba(0,0,0,0.36), 0 0 32px rgba(41,98,255,0.08) !important;
+    }
+    .glow-feature-grid {
+        max-width: 980px !important;
+        gap: 0.65rem !important;
+        margin: 0.1rem auto 0.95rem !important;
+    }
+    .feature-card-shell {
+        min-height: 190px !important;
+        max-width: 300px !important;
+    }
+    .feature-card-glow,
+    .feature-card {
+        height: 190px !important;
+        border-radius: 28px !important;
+    }
+    .feature-card {
+        border-width: 5px !important;
+    }
+    .feature-card-inner {
+        padding: 1.2rem !important;
+    }
+    .feature-title {
+        font-size: 1.08rem !important;
+        margin-bottom: 0.45rem !important;
+    }
+    .feature-description {
+        font-size: 13px !important;
+        line-height: 1.5 !important;
+    }
+    @media (max-width: 800px) {
+        .feature-card-shell,
+        .feature-card-glow,
+        .feature-card {
+            max-width: 260px !important;
+            height: 180px !important;
+            min-height: 180px !important;
+        }
+    }
+    """
 
 
 def render_hero() -> None:
@@ -312,9 +403,10 @@ def render_concept(parsed: ParsedConcept) -> None:
     if parsed.category:
         st.caption(f"类别：{parsed.category}")
 
-    if parsed.raw_answer:
+    display_answer = _strip_technical_blocks(parsed.raw_answer)
+    if display_answer:
         st.markdown("### 大模型结构化讲解")
-        st.markdown(parsed.raw_answer)
+        st.markdown(display_answer)
 
     if parsed.core_idea:
         st.subheader("核心思想")
@@ -397,3 +489,8 @@ def _render_list(title: str, items: list[str]) -> None:
 
 def to_pretty_json(data: dict) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2)
+
+
+def _strip_technical_blocks(text: str) -> str:
+    without_json = re.sub(r"```(?:json|mermaid)\s*.*?```", "", text, flags=re.DOTALL | re.IGNORECASE)
+    return without_json.strip()

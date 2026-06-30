@@ -91,6 +91,7 @@ def _render_sidebar() -> dict:
 
 def _render_input_panel(config: dict) -> None:
     with st.container(border=True):
+        st.markdown('<div class="concept-input-card"></div>', unsafe_allow_html=True)
         st.markdown('<div class="section-eyebrow">Concept Request</div>', unsafe_allow_html=True)
         st.subheader("概念输入")
         question = st.text_area(
@@ -100,16 +101,12 @@ def _render_input_panel(config: dict) -> None:
             placeholder="例如：请解释 KNN 算法，并返回适合可视化的结构化 JSON。",
         )
 
-        col_generate, col_preview = st.columns([1, 1])
-        if col_generate.button("调用后端生成", type="primary", use_container_width=True):
+        st.caption("输入课程概念后，系统会自动包装成结构化教学 Prompt，再交给后端大模型处理。")
+        if st.button("调用后端生成", type="primary", use_container_width=True):
             if not question.strip():
                 st.warning("请先输入一个 AI 概念或问题。")
                 return
             _call_backend_and_store(config, question)
-
-        with col_preview.expander("查看将发送给后端的 Prompt"):
-            prompt = _build_outgoing_question(config, question)
-            st.code(prompt, language="markdown")
 
 
 def _call_backend_and_store(config: dict, question: str) -> None:
