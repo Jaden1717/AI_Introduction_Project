@@ -265,6 +265,16 @@ def build_page_css() -> str:
     section[data-testid="stSidebar"] small {
         color: #d4d4d8 !important;
     }
+    .stButton > button {
+        background: #1a1a1c !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(255,255,255,0.18) !important;
+        border-radius: 8px !important;
+    }
+    .stButton > button:hover {
+        border-color: rgba(125,211,252,0.45) !important;
+        color: #ffffff !important;
+    }
     textarea[aria-label="输入想学习的 AI 概念或问题"] {
         background: #111827 !important;
         color: #f8fafc !important;
@@ -373,28 +383,114 @@ def build_feature_cards_markup() -> str:
     for card in cards:
         gradient = card["gradient"]
         rendered_cards.append(
-            f"""
-            <div class="feature-card-shell" style="animation-delay: {card['delay']}">
-                <div class="feature-card-glow" style="background: {gradient};"></div>
-                <div class="feature-card" style="background: linear-gradient(#1A1A1C, #1A1A1C) padding-box, {gradient} border-box;">
-                    <div class="feature-card-inner">
-                        <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="{card['icon']}"></path>
-                        </svg>
-                        <div>
-                            <div class="feature-title">{card['title']}</div>
-                            <div class="feature-description">{card['description']}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            """
+            f'<div class="feature-card-shell" style="animation-delay: {card["delay"]}">'
+            f'<div class="feature-card-glow" style="background: {gradient};"></div>'
+            f'<div class="feature-card" style="background: linear-gradient(#1A1A1C, #1A1A1C) padding-box, {gradient} border-box;">'
+            '<div class="feature-card-inner">'
+            '<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            f'<path d="{card["icon"]}"></path>'
+            '</svg>'
+            '<div>'
+            f'<div class="feature-title">{card["title"]}</div>'
+            f'<div class="feature-description">{card["description"]}</div>'
+            '</div>'
+            '</div>'
+            '</div>'
+            '</div>'
         )
-    return '<div class="glow-feature-grid">' + "\n".join(rendered_cards) + "</div>"
+    return '<div class="glow-feature-grid">' + "".join(rendered_cards) + "</div>"
 
 
 def render_feature_cards() -> None:
-    st.markdown(build_feature_cards_markup(), unsafe_allow_html=True)
+    html = f"""
+    <style>
+    body {{
+        margin: 0;
+        background: transparent;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }}
+    .glow-feature-grid {{
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+        max-width: 936px;
+        margin: 0 auto;
+        padding: 14px 0 18px;
+    }}
+    .feature-card-shell {{
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+        height: 190px;
+        margin: 0 auto;
+        animation: card-rise 0.8s ease-out both;
+    }}
+    .feature-card-glow {{
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 190px;
+        opacity: 0.6;
+        border-radius: 28px;
+        pointer-events: none;
+        filter: blur(45px);
+    }}
+    .feature-card {{
+        position: relative;
+        z-index: 1;
+        height: 190px;
+        border: 5px solid transparent;
+        border-radius: 28px;
+        overflow: hidden;
+    }}
+    .feature-card-inner {{
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 19px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }}
+    .feature-icon {{
+        width: 32px;
+        height: 32px;
+        color: rgba(255, 255, 255, 0.9);
+    }}
+    .feature-title {{
+        color: #ffffff;
+        font-weight: 650;
+        font-size: 17px;
+        margin-bottom: 7px;
+        letter-spacing: 0;
+    }}
+    .feature-description {{
+        color: #a1a1aa;
+        font-size: 13px;
+        line-height: 1.5;
+        font-weight: 400;
+    }}
+    @keyframes card-rise {{
+        from {{ opacity: 0; transform: translateY(30px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
+    }}
+    @media (max-width: 800px) {{
+        .glow-feature-grid {{
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }}
+        .feature-card-shell,
+        .feature-card-glow,
+        .feature-card {{
+            max-width: 260px;
+            height: 180px;
+        }}
+    }}
+    </style>
+    {build_feature_cards_markup()}
+    """
+    components.html(textwrap.dedent(html), height=230, scrolling=False)
 
 
 def render_concept(parsed: ParsedConcept) -> None:

@@ -12,6 +12,7 @@ class FeatureCardsTest(unittest.TestCase):
         self.assertIn("结构化输出", markup)
         self.assertIn("feature-card-glow", markup)
         self.assertIn("linear-gradient(137deg, #FF3D77", markup)
+        self.assertNotIn('class=\\"feature-card', markup)
 
     def test_page_css_keeps_dark_inputs_readable(self):
         css = build_page_css()
@@ -20,6 +21,7 @@ class FeatureCardsTest(unittest.TestCase):
         self.assertIn("-webkit-text-fill-color: #f8fafc", css)
         self.assertIn(".concept-input-card", css)
         self.assertIn('textarea[aria-label="输入想学习的 AI 概念或问题"]', css)
+        self.assertIn(".stButton > button", css)
 
 
 if __name__ == "__main__":

@@ -37,6 +37,10 @@ def main() -> None:
 def _init_state() -> None:
     if "question" not in st.session_state:
         st.session_state.question = next(iter(EXAMPLE_QUESTIONS.values()))
+    if "selected_concept" not in st.session_state:
+        st.session_state.selected_concept = next(iter(EXAMPLE_QUESTIONS.keys()))
+    if "previous_selected_concept" not in st.session_state:
+        st.session_state.previous_selected_concept = st.session_state.selected_concept
     if "latest_payload" not in st.session_state:
         st.session_state.latest_payload = None
     if "latest_prompt" not in st.session_state:
@@ -47,9 +51,18 @@ def _render_sidebar() -> dict:
     st.sidebar.title("控制中枢")
     st.sidebar.caption("配置后端、选择概念、调节可视化参数")
 
-    selected_example = st.sidebar.selectbox("概念选择", list(EXAMPLE_QUESTIONS.keys()))
-    if st.sidebar.button("载入所选概念", use_container_width=True):
-        st.session_state.question = EXAMPLE_QUESTIONS[selected_example]
+    selected_example = st.sidebar.selectbox(
+        "概念选择",
+        list(EXAMPLE_QUESTIONS.keys()),
+        key="selected_concept",
+    )
+    st.session_state.question, st.session_state.previous_selected_concept = resolve_question_for_selected_concept(
+        selected_concept=selected_example,
+        previous_concept=st.session_state.previous_selected_concept,
+        current_question=st.session_state.question,
+        examples=EXAMPLE_QUESTIONS,
+    )
+    st.sidebar.caption("选择概念会自动填入示例；你也可以在主输入框里改成自己的问题。")
 
     st.sidebar.divider()
     st.sidebar.subheader("后端连接")
@@ -131,6 +144,17 @@ def _build_outgoing_question(config: dict, question: str) -> str:
         k_value=config["k_value"],
         visualization_mode=config["visualization_mode"],
     )
+
+
+def resolve_question_for_selected_concept(
+    selected_concept: str,
+    previous_concept: str,
+    current_question: str,
+    examples: dict[str, str],
+) -> tuple[str, str]:
+    if selected_concept != previous_concept:
+        return examples[selected_concept], selected_concept
+    return current_question, previous_concept
 
 
 def _render_result_panel(k_value: int) -> None:
