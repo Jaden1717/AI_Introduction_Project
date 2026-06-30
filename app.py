@@ -11,7 +11,14 @@ from src.api_client import BackendClient, BackendClientError
 from src.examples import DEFAULT_BACKEND_URL, EXAMPLE_QUESTIONS, LOCAL_DEMO_PAYLOAD
 from src.prompt_builder import build_teaching_prompt
 from src.response_parser import parse_backend_payload
-from src.ui_components import inject_page_style, render_concept, render_hero, render_raw_debug, render_visualization
+from src.ui_components import (
+    inject_page_style,
+    render_concept,
+    render_feature_cards,
+    render_hero,
+    render_raw_debug,
+    render_visualization,
+)
 
 
 def main() -> None:
@@ -22,6 +29,7 @@ def main() -> None:
     _init_state()
     config = _render_sidebar()
     render_hero()
+    render_feature_cards()
     _render_input_panel(config)
     _render_result_panel(config["k_value"])
 

@@ -32,6 +32,8 @@ class VisualizationsTest(unittest.TestCase):
         self.assertEqual(fig.layout.yaxis.title.text, "特征 2")
         self.assertEqual(fig.data[-1].name, "待分类样本 -> A")
         self.assertEqual(fig.data[-2].name, "最近 2 个邻居")
+        self.assertEqual(fig.layout.paper_bgcolor, "#0f1117")
+        self.assertEqual(fig.layout.plot_bgcolor, "#151821")
 
 
 if __name__ == "__main__":

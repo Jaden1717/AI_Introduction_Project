@@ -18,11 +18,11 @@ def inject_page_style() -> None:
         """
         <style>
         :root {
-            --app-bg: #f8f9fa;
-            --card-bg: #ffffff;
-            --ink: #111827;
-            --muted: #64748b;
-            --line: #e5e7eb;
+            --app-bg: #0a0a0b;
+            --card-bg: #1a1a1c;
+            --ink: #f8fafc;
+            --muted: #a1a1aa;
+            --line: rgba(255, 255, 255, 0.1);
             --accent: #2962ff;
             --accent-2: #7c4dff;
         }
@@ -39,8 +39,11 @@ def inject_page_style() -> None:
             max-width: 1320px;
         }
         section[data-testid="stSidebar"] {
-            background: #ffffff;
+            background: #111113;
             border-right: 1px solid var(--line);
+        }
+        section[data-testid="stSidebar"] * {
+            color: #f8fafc;
         }
         section[data-testid="stSidebar"] h1,
         section[data-testid="stSidebar"] h2,
@@ -50,23 +53,26 @@ def inject_page_style() -> None:
         div[data-testid="stVerticalBlockBorderWrapper"] {
             border-radius: 8px;
             border-color: var(--line);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
             background: var(--card-bg);
         }
         .hero-panel {
-            background: linear-gradient(135deg, #ffffff 0%, #eef4ff 58%, #f6f0ff 100%);
-            border: 1px solid #dbeafe;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(41, 98, 255, 0.32), transparent 35%),
+                radial-gradient(circle at 85% 20%, rgba(124, 77, 255, 0.25), transparent 35%),
+                linear-gradient(135deg, #15151a 0%, #0f1117 100%);
+            border: 1px solid rgba(255, 255, 255, 0.11);
             border-radius: 8px;
-            padding: 1.3rem 1.5rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            margin-bottom: 1rem;
+            padding: 1.65rem 1.8rem;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+            margin-bottom: 1.1rem;
         }
         .hero-title {
             font-size: 2.15rem;
             line-height: 1.15;
             font-weight: 760;
             margin: 0 0 0.35rem 0;
-            color: #0f172a;
+            color: #ffffff;
         }
         .hero-subtitle {
             color: var(--muted);
@@ -80,9 +86,9 @@ def inject_page_style() -> None:
             margin-top: 0.9rem;
         }
         .pill {
-            border: 1px solid #bfdbfe;
-            background: #eff6ff;
-            color: #1d4ed8;
+            border: 1px solid rgba(125, 211, 252, 0.24);
+            background: rgba(41, 98, 255, 0.14);
+            color: #dbeafe;
             border-radius: 999px;
             padding: 0.25rem 0.65rem;
             font-size: 0.78rem;
@@ -106,18 +112,18 @@ def inject_page_style() -> None:
             margin-bottom: 0.3rem;
         }
         .status-note {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 0.85rem 1rem;
-            color: #334155;
-        }
-        .metric-card {
-            background: #ffffff;
+            background: #151821;
             border: 1px solid var(--line);
             border-radius: 8px;
             padding: 0.85rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            color: var(--muted);
+        }
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
         }
         .metric-label {
             color: var(--muted);
@@ -139,6 +145,90 @@ def inject_page_style() -> None:
         }
         div[data-testid="stMetricValue"] {
             font-size: 1.15rem;
+        }
+        .glow-feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 936px;
+            margin: 0.2rem auto 1.35rem;
+        }
+        .feature-card-shell {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            min-height: 300px;
+            margin: 0 auto;
+            animation: card-rise 0.8s ease-out both;
+        }
+        .feature-card-glow {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 300px;
+            opacity: 0.6;
+            border-radius: 40px;
+            pointer-events: none;
+            filter: blur(45px);
+            transform: translateZ(0);
+        }
+        .feature-card {
+            position: relative;
+            z-index: 1;
+            height: 300px;
+            border: 8px solid transparent;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        .feature-card-inner {
+            width: 100%;
+            height: 100%;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .feature-title {
+            color: #ffffff;
+            font-weight: 650;
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0;
+        }
+        .feature-description {
+            color: #a1a1aa;
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+        @keyframes card-rise {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (max-width: 800px) {
+            .glow-feature-grid {
+                grid-template-columns: 1fr;
+                gap: 1.75rem;
+            }
+            .feature-card-shell,
+            .feature-card-glow,
+            .feature-card {
+                max-width: 260px;
+                height: 260px;
+                min-height: 260px;
+            }
         }
         </style>
         """,
@@ -162,6 +252,58 @@ def render_hero() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+
+def build_feature_cards_markup() -> str:
+    cards = [
+        {
+            "title": "概念解析",
+            "description": "将 KNN、CNN、反向传播等抽象概念拆成定义、机制、公式和应用场景。",
+            "icon": "M4 5h16v10H4z M8 19h8 M12 15v4",
+            "gradient": "linear-gradient(137deg, #FF3D77 0%, #FFB1CE 45%, #FF9D3C 100%)",
+            "delay": "0.1s",
+        },
+        {
+            "title": "交互可视化",
+            "description": "用 Plotly 呈现样本点、近邻连线和预测结果，支持悬停、缩放和图例切换。",
+            "icon": "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M7 14s1.5-2 5-2 5 2 5 2 M8 9h.01 M16 9h.01",
+            "gradient": "linear-gradient(137deg, #FFFFFF 0%, #7DD3FC 45%, #06B6D4 100%)",
+            "delay": "0.2s",
+        },
+        {
+            "title": "结构化输出",
+            "description": "约束大模型输出 Markdown、LaTeX、JSON 和 Mermaid，让教学内容更稳定可展示。",
+            "icon": "M13 2L3 14h7l-1 8 10-12h-7z",
+            "gradient": "linear-gradient(137deg, #4361EE 0%, #E0AEFF 45%, #F72585 100%)",
+            "delay": "0.3s",
+        },
+    ]
+    rendered_cards = []
+    for card in cards:
+        gradient = card["gradient"]
+        rendered_cards.append(
+            f"""
+            <div class="feature-card-shell" style="animation-delay: {card['delay']}">
+                <div class="feature-card-glow" style="background: {gradient};"></div>
+                <div class="feature-card" style="background: linear-gradient(#1A1A1C, #1A1A1C) padding-box, {gradient} border-box;">
+                    <div class="feature-card-inner">
+                        <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="{card['icon']}"></path>
+                        </svg>
+                        <div>
+                            <div class="feature-title">{card['title']}</div>
+                            <div class="feature-description">{card['description']}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            """
+        )
+    return '<div class="glow-feature-grid">' + "\n".join(rendered_cards) + "</div>"
+
+
+def render_feature_cards() -> None:
+    st.markdown(build_feature_cards_markup(), unsafe_allow_html=True)
 
 
 def render_concept(parsed: ParsedConcept) -> None:

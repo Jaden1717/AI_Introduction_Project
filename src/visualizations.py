@@ -26,7 +26,7 @@ def build_knn_figure(data: dict[str, Any], neighbor_count: int = 3):
         grouped[label].append(point)
 
     fig = go.Figure()
-    palette = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#f59e0b", "#0891b2"]
+    palette = ["#7dd3fc", "#ff3d77", "#a78bfa", "#ff9d3c", "#34d399", "#f72585"]
 
     for index, (label, points) in enumerate(grouped.items()):
         fig.add_trace(
@@ -38,7 +38,7 @@ def build_knn_figure(data: dict[str, Any], neighbor_count: int = 3):
                 marker={
                     "size": 12,
                     "color": palette[index % len(palette)],
-                    "line": {"width": 1, "color": "#ffffff"},
+                    "line": {"width": 1, "color": "#0a0a0b"},
                 },
                 hovertemplate="x=%{x}<br>y=%{y}<extra>" + label + "</extra>",
             )
@@ -58,7 +58,7 @@ def build_knn_figure(data: dict[str, Any], neighbor_count: int = 3):
                 y=line_y,
                 mode="lines",
                 name=f"最近 {len(neighbors)} 个邻居",
-                line={"color": "#7c4dff", "width": 2, "dash": "dot"},
+                line={"color": "#e0aeff", "width": 2, "dash": "dot"},
                 hoverinfo="skip",
             )
         )
@@ -73,8 +73,8 @@ def build_knn_figure(data: dict[str, Any], neighbor_count: int = 3):
             marker={
                 "size": 20,
                 "symbol": "star",
-                "color": "#f97316",
-                "line": {"width": 2, "color": "#111827"},
+                "color": "#ff9d3c",
+                "line": {"width": 2, "color": "#ffffff"},
             },
             hovertemplate="x=%{x}<br>y=%{y}<extra>预测类别: " + predicted_label + "</extra>",
         )
@@ -87,13 +87,14 @@ def build_knn_figure(data: dict[str, Any], neighbor_count: int = 3):
         xaxis_title=str(data.get("x_axis_label") or "特征 1"),
         yaxis_title=str(data.get("y_axis_label") or "特征 2"),
         legend_title="样本类别",
-        plot_bgcolor="#f8fafc",
-        paper_bgcolor="#ffffff",
+        plot_bgcolor="#151821",
+        paper_bgcolor="#0f1117",
+        font={"color": "#f8fafc"},
         hovermode="closest",
         dragmode="zoom",
     )
-    fig.update_xaxes(showgrid=True, gridcolor="#e5e7eb", zeroline=False)
-    fig.update_yaxes(showgrid=True, gridcolor="#e5e7eb", zeroline=False)
+    fig.update_xaxes(showgrid=True, gridcolor="rgba(255,255,255,0.12)", zeroline=False)
+    fig.update_yaxes(showgrid=True, gridcolor="rgba(255,255,255,0.12)", zeroline=False)
     return fig
 
 
