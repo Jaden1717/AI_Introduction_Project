@@ -11,7 +11,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from src.response_parser import ParsedConcept
-from src.visualizations import build_knn_figure, resolve_knn_visualization_data
+from src.visualizations import build_knn_figure, resolve_knn_visualization_data, resolve_mermaid_visualization_code
 
 
 def inject_page_style() -> None:
@@ -519,7 +519,7 @@ def render_concept(parsed: ParsedConcept) -> None:
         st.info("当前后端返回的是普通文本，尚未包含可直接渲染的结构化 JSON。")
 
 
-def render_visualization(parsed: ParsedConcept, neighbor_count: int = 3) -> None:
+def render_visualization(parsed: ParsedConcept, neighbor_count: int = 3, concept_hint: str = "") -> None:
     st.subheader("可视化展示")
     visualization_data, used_fallback = resolve_knn_visualization_data(parsed.visualization_data, parsed.raw_answer)
 
@@ -533,12 +533,20 @@ def render_visualization(parsed: ParsedConcept, neighbor_count: int = 3) -> None
             st.success(f"预测类别：{predicted_label}")
         return
 
-    if parsed.mermaid_code:
-        render_mermaid(parsed.mermaid_code)
+    mermaid_code, used_mermaid_fallback = resolve_mermaid_visualization_code(
+        parsed.mermaid_code,
+        concept_hint=concept_hint,
+        raw_answer=parsed.raw_answer,
+        algorithm_name=parsed.algorithm_name,
+    )
+    if mermaid_code:
+        if used_mermaid_fallback:
+            st.warning("模型回答没有包含 Mermaid 结构图，当前使用前端教学模板生成可视化。")
+        render_mermaid(mermaid_code)
         return
 
     st.markdown(
-        '<div class="status-note">当前结果没有包含已支持的可视化数据。MVP 阶段优先支持 KNN 的二维样本点可视化。</div>',
+        '<div class="status-note">当前结果没有包含已支持的可视化数据。你可以切换到“Mermaid 结构图”模式，或让模型在回答中追加 Mermaid.js 代码块。</div>',
         unsafe_allow_html=True,
     )
 

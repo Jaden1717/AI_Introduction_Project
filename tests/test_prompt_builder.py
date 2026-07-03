@@ -7,6 +7,8 @@ class PromptBuilderTest(unittest.TestCase):
     def test_prompt_requires_markdown_sections_and_latex(self):
         prompt = build_teaching_prompt("KNN", k_value=3, visualization_mode="KNN 散点图")
 
+        self.assertIn("Prompt 模板版本", prompt)
+        self.assertIn("目标概念：KNN", prompt)
         self.assertIn("必须回答用户输入的具体概念", prompt)
         self.assertIn("## 📌 核心定义", prompt)
         self.assertIn("## ⚙️ 运行机制", prompt)
@@ -34,6 +36,8 @@ class PromptBuilderTest(unittest.TestCase):
     def test_decision_tree_prompt_does_not_leak_neural_network_example(self):
         prompt = build_teaching_prompt("决策树", k_value=5, visualization_mode="自动")
 
+        self.assertIn("目标概念：决策树", prompt)
+        self.assertIn("algorithm_name", prompt)
         self.assertNotIn("神经网络", prompt)
         self.assertNotIn("输入层", prompt)
         self.assertNotIn("隐藏层", prompt)
@@ -43,6 +47,7 @@ class PromptBuilderTest(unittest.TestCase):
     def test_backprop_prompt_uses_gradient_flow_not_layer_template(self):
         prompt = build_teaching_prompt("反向传播", k_value=5, visualization_mode="自动")
 
+        self.assertIn("目标概念：反向传播", prompt)
         self.assertNotIn("输入层", prompt)
         self.assertNotIn("隐藏层", prompt)
         self.assertNotIn("输出层", prompt)

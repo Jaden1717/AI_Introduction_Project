@@ -3,18 +3,25 @@
 from __future__ import annotations
 
 
+PROMPT_TEMPLATE_VERSION = "concept-scoped-v3"
+
+
 def build_teaching_prompt(concept: str, k_value: int = 3, visualization_mode: str = "自动") -> str:
     clean_concept = concept.strip()
     if not clean_concept:
         raise ValueError("concept must not be empty.")
+    target_concept = _infer_target_concept(clean_concept)
     visualization_instruction = _visualization_instruction(clean_concept, k_value, visualization_mode)
 
     return f"""
 你是《人工智能导论》课程的教学助教，请面向初学者解释用户提出的 AI 概念。
 
+Prompt 模板版本：{PROMPT_TEMPLATE_VERSION}
+目标概念：{target_concept}
 用户概念或问题：{clean_concept}
 
-你必须回答用户输入的具体概念，不要擅自改成其他算法，也不要泛化成上位概念。
+你必须回答用户输入的具体概念，并且只回答“{target_concept}”这个目标概念。用户问题里的其他词只作为背景信息，不要把背景词当成回答主题。
+结构化 JSON 的 `"algorithm_name"` 必须填写“{target_concept}”或它的常见中英文同义名，不得填写其他概念名称。
 
 请严格遵循以下输出要求：
 
@@ -90,3 +97,18 @@ def _visualization_instruction(concept: str, k_value: int, visualization_mode: s
 
 def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
     return any(term in text for term in terms)
+
+
+def _infer_target_concept(concept: str) -> str:
+    lowered = concept.lower()
+    concept_rules = (
+        ("KNN", ("knn", "k近邻", "k-近邻", "k nearest", "k-nearest", "最近邻")),
+        ("决策树", ("决策树", "decision tree")),
+        ("反向传播", ("反向传播", "backprop", "back propagation", "back-propagation")),
+        ("CNN 卷积", ("cnn", "卷积神经网络", "卷积核", "卷积")),
+        ("Prompt 工程", ("prompt 工程", "prompt engineering", "提示词工程", "prompt")),
+    )
+    for target, terms in concept_rules:
+        if _contains_any(lowered, terms):
+            return target
+    return concept.strip()

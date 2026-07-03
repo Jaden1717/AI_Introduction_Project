@@ -24,6 +24,69 @@ def resolve_knn_visualization_data(data: dict[str, Any], raw_answer: str) -> tup
     return data, False
 
 
+def resolve_mermaid_visualization_code(
+    existing_code: str,
+    concept_hint: str = "",
+    raw_answer: str = "",
+    algorithm_name: str = "",
+) -> tuple[str, bool]:
+    if existing_code.strip():
+        return existing_code.strip(), False
+
+    text = f"{concept_hint}\n{algorithm_name}\n{raw_answer}".lower()
+    if _contains_any(text, ("决策树", "decision tree")):
+        return (
+            """
+graph TD
+    A[根节点：选择最能区分类别的特征] --> B{条件判断}
+    B -->|满足条件| C[子节点：继续划分样本]
+    B -->|不满足条件| D[另一分支：进入其他子集]
+    C --> E[叶节点：输出类别或预测值]
+    D --> F[叶节点：输出类别或预测值]
+""".strip(),
+            True,
+        )
+
+    if _contains_any(text, ("反向传播", "backprop", "back propagation", "back-propagation")):
+        return (
+            """
+graph TD
+    A[前向计算：得到预测值] --> B[计算损失函数]
+    B --> C[按链式法则计算梯度]
+    C --> D[从输出端向前传播误差信号]
+    D --> E[更新参数]
+    E --> A
+""".strip(),
+            True,
+        )
+
+    if _contains_any(text, ("cnn", "卷积神经网络", "卷积核", "卷积")):
+        return (
+            """
+graph TD
+    A[图像或特征输入] --> B[卷积核滑动扫描]
+    B --> C[生成特征图]
+    C --> D[池化降低维度]
+    D --> E[分类或识别输出]
+""".strip(),
+            True,
+        )
+
+    if _contains_any(text, ("prompt 工程", "prompt engineering", "提示词工程", "prompt")):
+        return (
+            """
+graph TD
+    A[明确任务目标] --> B[补充背景与约束]
+    B --> C[指定输出格式]
+    C --> D[观察模型回答]
+    D --> E[迭代优化提示词]
+""".strip(),
+            True,
+        )
+
+    return "", False
+
+
 def build_knn_figure(data: dict[str, Any], neighbor_count: int = 3):
     """Build a Plotly scatter chart for KNN-style visualization data."""
 
@@ -147,3 +210,7 @@ def _fallback_knn_visualization_data() -> dict[str, Any]:
         ],
         "new_point": {"x": 2.1, "y": 1.7, "predicted_label": "A 类"},
     }
+
+
+def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
+    return any(term in text for term in terms)

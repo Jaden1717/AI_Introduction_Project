@@ -1,6 +1,11 @@
 import unittest
 
-from src.visualizations import build_knn_figure, has_knn_visualization, resolve_knn_visualization_data
+from src.visualizations import (
+    build_knn_figure,
+    has_knn_visualization,
+    resolve_knn_visualization_data,
+    resolve_mermaid_visualization_code,
+)
 
 
 class VisualizationsTest(unittest.TestCase):
@@ -41,6 +46,19 @@ class VisualizationsTest(unittest.TestCase):
         self.assertEqual(fig.data[-2].name, "最近 2 个邻居")
         self.assertEqual(fig.layout.paper_bgcolor, "#0f1117")
         self.assertEqual(fig.layout.plot_bgcolor, "#151821")
+
+    def test_uses_decision_tree_mermaid_fallback_from_question_hint(self):
+        code, is_fallback = resolve_mermaid_visualization_code(
+            existing_code="",
+            concept_hint="请解释决策树算法的核心思想、步骤、优点和局限。",
+            raw_answer='{"neural_network": {"definition": "错误偏题内容"}}',
+            algorithm_name="neural_network",
+        )
+
+        self.assertTrue(is_fallback)
+        self.assertIn("graph TD", code)
+        self.assertIn("根节点", code)
+        self.assertNotIn("输入层", code)
 
 
 if __name__ == "__main__":
