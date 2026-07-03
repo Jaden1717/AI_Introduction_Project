@@ -60,6 +60,30 @@ class VisualizationsTest(unittest.TestCase):
         self.assertIn("根节点", code)
         self.assertNotIn("输入层", code)
 
+    def test_uses_backprop_mermaid_fallback_from_question_hint(self):
+        code, is_fallback = resolve_mermaid_visualization_code(
+            existing_code="",
+            concept_hint="请解释反向传播。",
+            raw_answer='{"neural_network": {"definition": "错误偏题内容"}}',
+            algorithm_name="neural_network",
+        )
+
+        self.assertTrue(is_fallback)
+        self.assertIn("计算梯度", code)
+        self.assertNotIn("输入层", code)
+
+    def test_uses_cnn_mermaid_fallback_from_question_hint(self):
+        code, is_fallback = resolve_mermaid_visualization_code(
+            existing_code="",
+            concept_hint="请解释 CNN 卷积。",
+            raw_answer='{"neural_network": {"definition": "错误偏题内容"}}',
+            algorithm_name="neural_network",
+        )
+
+        self.assertTrue(is_fallback)
+        self.assertIn("卷积核", code)
+        self.assertNotIn("隐藏层", code)
+
 
 if __name__ == "__main__":
     unittest.main()

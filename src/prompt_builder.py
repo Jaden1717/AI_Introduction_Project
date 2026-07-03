@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-PROMPT_TEMPLATE_VERSION = "concept-scoped-v3"
+PROMPT_TEMPLATE_VERSION = "concept-scoped-v4"
 
 
 def build_teaching_prompt(concept: str, k_value: int = 3, visualization_mode: str = "自动") -> str:
@@ -11,6 +11,7 @@ def build_teaching_prompt(concept: str, k_value: int = 3, visualization_mode: st
     if not clean_concept:
         raise ValueError("concept must not be empty.")
     target_concept = _infer_target_concept(clean_concept)
+    prompt_question = _prompt_question_for_target(clean_concept, target_concept)
     visualization_instruction = _visualization_instruction(clean_concept, k_value, visualization_mode)
 
     return f"""
@@ -18,7 +19,7 @@ def build_teaching_prompt(concept: str, k_value: int = 3, visualization_mode: st
 
 Prompt 模板版本：{PROMPT_TEMPLATE_VERSION}
 目标概念：{target_concept}
-用户概念或问题：{clean_concept}
+用户概念或问题：{prompt_question}
 
 你必须回答用户输入的具体概念，并且只回答“{target_concept}”这个目标概念。用户问题里的其他词只作为背景信息，不要把背景词当成回答主题。
 结构化 JSON 的 `"algorithm_name"` 必须填写“{target_concept}”或它的常见中英文同义名，不得填写其他概念名称。
@@ -111,4 +112,10 @@ def _infer_target_concept(concept: str) -> str:
     for target, terms in concept_rules:
         if _contains_any(lowered, terms):
             return target
+    return concept.strip()
+
+
+def _prompt_question_for_target(concept: str, target_concept: str) -> str:
+    if target_concept != concept.strip():
+        return target_concept
     return concept.strip()

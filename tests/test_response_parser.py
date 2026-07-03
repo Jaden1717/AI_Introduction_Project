@@ -58,6 +58,15 @@ graph TD
 
         self.assertEqual(parsed.mermaid_code.strip().splitlines()[0], "graph TD")
 
+    def test_extracts_mermaid_code_from_visualization_data_string(self):
+        payload = {
+            "answer": '{"algorithm_name":"CNN 卷积","visualization_data":"graph TD\\nA[图像输入] --> B[卷积核扫描]"}'
+        }
+
+        parsed = parse_backend_payload(payload)
+
+        self.assertEqual(parsed.mermaid_code.strip().splitlines()[0], "graph TD")
+
     def test_parses_backend_chinese_nested_schema(self):
         payload = {
             "answer": '{"KNN算法":{"全称":"K-最近邻算法","类型":"监督学习算法","核心思想":"根据最近邻投票分类。","关键步骤":["计算距离","选择近邻"],"特点":{"优点":["直观"],"缺点":["计算慢"]}}}'

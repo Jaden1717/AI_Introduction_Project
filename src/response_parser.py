@@ -46,6 +46,8 @@ def parse_backend_payload(payload: dict[str, Any]) -> ParsedConcept:
         )
 
     normalized = _normalize_structured_data(data)
+    visualization_data = normalized.get("visualization_data")
+    mermaid_code = _extract_mermaid_code(raw_answer) or _extract_mermaid_from_value(visualization_data)
 
     return ParsedConcept(
         algorithm_name=str(normalized.get("algorithm_name") or "未命名概念"),
@@ -54,11 +56,11 @@ def parse_backend_payload(payload: dict[str, Any]) -> ParsedConcept:
         key_steps=_as_string_list(normalized.get("key_steps")),
         advantages=_as_string_list(normalized.get("advantages")),
         disadvantages=_as_string_list(normalized.get("disadvantages")),
-        visualization_data=normalized.get("visualization_data") if isinstance(normalized.get("visualization_data"), dict) else {},
+        visualization_data=visualization_data if isinstance(visualization_data, dict) else {},
         raw_answer=raw_answer,
         parsed_json=data,
         is_structured=True,
-        mermaid_code=_extract_mermaid_code(raw_answer),
+        mermaid_code=mermaid_code,
     )
 
 
@@ -136,3 +138,12 @@ def _as_string_list(value: Any) -> list[str]:
 def _extract_mermaid_code(text: str) -> str:
     match = re.search(r"```mermaid\s*(.*?)```", text, flags=re.DOTALL | re.IGNORECASE)
     return match.group(1).strip() if match else ""
+
+
+def _extract_mermaid_from_value(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    stripped = value.strip()
+    if stripped.lower().startswith(("graph ", "flowchart ", "sequenceDiagram".lower(), "classDiagram".lower())):
+        return stripped
+    return ""

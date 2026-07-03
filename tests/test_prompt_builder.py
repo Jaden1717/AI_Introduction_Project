@@ -1,5 +1,6 @@
 import unittest
 
+from src.examples import EXAMPLE_QUESTIONS
 from src.prompt_builder import build_teaching_prompt
 
 
@@ -52,6 +53,23 @@ class PromptBuilderTest(unittest.TestCase):
         self.assertNotIn("隐藏层", prompt)
         self.assertNotIn("输出层", prompt)
         self.assertIn("梯度", prompt)
+
+    def test_backprop_example_prompt_removes_neural_network_anchor(self):
+        prompt = build_teaching_prompt(EXAMPLE_QUESTIONS["反向传播"], k_value=5, visualization_mode="自动")
+
+        self.assertIn("目标概念：反向传播", prompt)
+        self.assertIn("用户概念或问题：反向传播", prompt)
+        self.assertNotIn("神经网络", prompt)
+        self.assertNotIn("neural_network", prompt)
+
+    def test_cnn_example_prompt_targets_cnn_not_generic_neural_network(self):
+        prompt = build_teaching_prompt(EXAMPLE_QUESTIONS["CNN 卷积"], k_value=5, visualization_mode="自动")
+
+        self.assertIn("目标概念：CNN 卷积", prompt)
+        self.assertIn("用户概念或问题：CNN 卷积", prompt)
+        self.assertNotIn("神经网络", prompt)
+        self.assertNotIn("neural_network", prompt)
+        self.assertIn("卷积核扫描", prompt)
 
 
 if __name__ == "__main__":
