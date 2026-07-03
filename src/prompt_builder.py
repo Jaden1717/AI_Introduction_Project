@@ -35,12 +35,7 @@ def build_teaching_prompt(concept: str, k_value: int = 3, visualization_mode: st
 3. 可视化要求：
 {visualization_instruction}
 
-4. 如果是神经网络、决策树、CNN 或系统架构类概念，请额外给出 Mermaid.js 代码块，例如：
-```mermaid
-graph TD
-    A[输入层] --> B[隐藏层]
-    B --> C[输出层]
-```
+4. 如果输出 Mermaid.js 代码块，图中节点必须围绕用户当前概念本身，不要复用其他算法或其他概念的模板。
 
 5. 不要输出与课程无关的寒暄，不要编造不存在的课程资料来源。
 """.strip()
@@ -48,7 +43,7 @@ graph TD
 
 def _visualization_instruction(concept: str, k_value: int, visualization_mode: str) -> str:
     lowered = concept.lower()
-    if any(term in lowered for term in ("knn", "k近邻", "k-近邻", "k nearest", "k-nearest", "最近邻")):
+    if _contains_any(lowered, ("knn", "k近邻", "k-近邻", "k nearest", "k-nearest", "最近邻")):
         return f"""
 - 本问题是 K 近邻相关概念，请让 `visualization_data` 包含：
   `"x_axis_label"`, `"y_axis_label"`, `"sample_points"`, `"new_point"`。
@@ -57,7 +52,41 @@ def _visualization_instruction(concept: str, k_value: int, visualization_mode: s
 - 当前前端 K 值为 K = {k_value}，可视化模式为：{visualization_mode}。
 """.strip()
 
+    if _contains_any(lowered, ("决策树", "decision tree")):
+        return """
+- 本问题适合用 Mermaid.js 展示树状判断流程。
+- Mermaid 图请围绕当前概念组织为：根节点 --> 条件判断 --> 分支 --> 叶节点。
+- 不要加入其他算法或无关示例。
+""".strip()
+
+    if _contains_any(lowered, ("反向传播", "backprop", "back propagation", "back-propagation")):
+        return """
+- 本问题适合用 Mermaid.js 展示训练中的梯度传播流程。
+- Mermaid 图请围绕当前概念组织为：前向计算 --> 损失函数 --> 计算梯度 --> 参数更新。
+- 公式请使用 LaTeX 展示链式法则和梯度更新。
+- 不要加入其他算法或无关示例。
+""".strip()
+
+    if _contains_any(lowered, ("cnn", "卷积")):
+        return """
+- 本问题适合用 Mermaid.js 展示卷积特征提取流程。
+- Mermaid 图请围绕当前概念组织为：图像输入 --> 卷积核扫描 --> 特征图 --> 池化 --> 分类输出。
+- 不要加入其他算法或无关示例。
+""".strip()
+
+    if _contains_any(lowered, ("神经网络", "neural network", "神经元")):
+        return """
+- 本问题适合用 Mermaid.js 展示层级结构。
+- Mermaid 图请围绕当前概念组织为：输入层 --> 隐藏层 --> 输出层，并解释权重、偏置和激活函数。
+- 不要加入其他算法或无关示例。
+""".strip()
+
     return """
-- 如果该概念适合结构图，请优先输出 Mermaid.js 代码块。
+- 如果该概念适合结构图，请用 Mermaid.js 表达当前用户概念本身。
+- 不要引用其他算法或示例概念。
 - 如果该概念不适合二维散点图，不要编造分类样本坐标点。
 """.strip()
+
+
+def _contains_any(text: str, terms: tuple[str, ...]) -> bool:
+    return any(term in text for term in terms)

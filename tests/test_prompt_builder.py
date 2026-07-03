@@ -31,6 +31,23 @@ class PromptBuilderTest(unittest.TestCase):
         self.assertNotIn("sample_points", prompt)
         self.assertNotIn("KNN", prompt)
 
+    def test_decision_tree_prompt_does_not_leak_neural_network_example(self):
+        prompt = build_teaching_prompt("决策树", k_value=5, visualization_mode="自动")
+
+        self.assertNotIn("神经网络", prompt)
+        self.assertNotIn("输入层", prompt)
+        self.assertNotIn("隐藏层", prompt)
+        self.assertNotIn("输出层", prompt)
+        self.assertIn("根节点", prompt)
+
+    def test_backprop_prompt_uses_gradient_flow_not_layer_template(self):
+        prompt = build_teaching_prompt("反向传播", k_value=5, visualization_mode="自动")
+
+        self.assertNotIn("输入层", prompt)
+        self.assertNotIn("隐藏层", prompt)
+        self.assertNotIn("输出层", prompt)
+        self.assertIn("梯度", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()
