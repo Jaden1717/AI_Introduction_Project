@@ -71,7 +71,8 @@ def _render_sidebar() -> dict:
         value=os.getenv("BACKEND_URL", DEFAULT_BACKEND_URL),
         help="队友 Flask 后端的 /ask 地址，例如 http://10.40.8.177:5000/ask",
     )
-    timeout = st.sidebar.slider("请求超时时间（秒）", min_value=5, max_value=90, value=30, step=5)
+    timeout = st.sidebar.slider("大模型等待时间（秒）", min_value=30, max_value=120, value=60, step=10)
+    st.sidebar.caption(f"实际请求超时：连接 5 秒，等待模型返回 {max(timeout, 60)} 秒。")
 
     if st.sidebar.button("检测后端连通性", use_container_width=True):
         result = BackendClient(backend_url, timeout=timeout).diagnose()

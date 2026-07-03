@@ -68,6 +68,14 @@ class BackendClientTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "question"):
             client.ask(" ")
 
+    def test_generation_timeout_has_safe_minimum(self):
+        session = FakeSession(FakeResponse(data={"answer": "ok"}))
+        client = BackendClient("http://localhost:5000/ask", timeout=10, session=session)
+
+        client.ask("解释 KNN")
+
+        self.assertEqual(session.calls[0]["timeout"], (5, 60))
+
     def test_diagnose_backend_reachable_even_when_get_is_method_not_allowed(self):
         session = FakeSession(FakeResponse(status_code=405, text="method not allowed"))
         client = BackendClient("http://localhost:5000/ask", session=session)

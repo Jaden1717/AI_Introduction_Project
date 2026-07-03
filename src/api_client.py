@@ -35,7 +35,7 @@ class BackendClient:
             response = self.session.post(
                 self.backend_url,
                 json={"question": clean_question},
-                timeout=self.timeout,
+                timeout=self.request_timeout,
             )
         except Exception as exc:  # requests and fake sessions expose different exception types.
             raise BackendClientError(f"无法连接后端服务：{exc}") from exc
@@ -71,6 +71,10 @@ class BackendClient:
         if status_code in {200, 400, 404, 405}:
             return BackendDiagnostic(True, status_code, f"后端地址可达，HTTP 状态码：{status_code}")
         return BackendDiagnostic(False, status_code, f"后端返回异常状态码：{status_code}")
+
+    @property
+    def request_timeout(self) -> tuple[float, float]:
+        return (5, max(float(self.timeout), 60))
 
     @staticmethod
     def _build_default_session() -> Any:
