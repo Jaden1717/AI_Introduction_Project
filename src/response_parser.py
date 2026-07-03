@@ -45,19 +45,51 @@ def parse_backend_payload(payload: dict[str, Any]) -> ParsedConcept:
             mermaid_code=_extract_mermaid_code(raw_answer),
         )
 
+    normalized = _normalize_structured_data(data)
+
     return ParsedConcept(
-        algorithm_name=str(data.get("algorithm_name") or data.get("name") or "未命名概念"),
-        category=str(data.get("category") or ""),
-        core_idea=str(data.get("core_idea") or data.get("explanation") or ""),
-        key_steps=_as_string_list(data.get("key_steps")),
-        advantages=_as_string_list(data.get("advantages")),
-        disadvantages=_as_string_list(data.get("disadvantages")),
-        visualization_data=data.get("visualization_data") if isinstance(data.get("visualization_data"), dict) else {},
+        algorithm_name=str(normalized.get("algorithm_name") or "未命名概念"),
+        category=str(normalized.get("category") or ""),
+        core_idea=str(normalized.get("core_idea") or ""),
+        key_steps=_as_string_list(normalized.get("key_steps")),
+        advantages=_as_string_list(normalized.get("advantages")),
+        disadvantages=_as_string_list(normalized.get("disadvantages")),
+        visualization_data=normalized.get("visualization_data") if isinstance(normalized.get("visualization_data"), dict) else {},
         raw_answer=raw_answer,
         parsed_json=data,
         is_structured=True,
         mermaid_code=_extract_mermaid_code(raw_answer),
     )
+
+
+def _normalize_structured_data(data: dict[str, Any]) -> dict[str, Any]:
+    if any(key in data for key in ("algorithm_name", "name", "core_idea", "visualization_data")):
+        return {
+            "algorithm_name": data.get("algorithm_name") or data.get("name"),
+            "category": data.get("category"),
+            "core_idea": data.get("core_idea") or data.get("explanation"),
+            "key_steps": data.get("key_steps"),
+            "advantages": data.get("advantages"),
+            "disadvantages": data.get("disadvantages"),
+            "visualization_data": data.get("visualization_data"),
+        }
+
+    if len(data) == 1:
+        outer_name, inner = next(iter(data.items()))
+        if isinstance(inner, dict):
+            features = inner.get("特点") if isinstance(inner.get("特点"), dict) else {}
+            pro_con = inner.get("优缺点") if isinstance(inner.get("优缺点"), dict) else {}
+            return {
+                "algorithm_name": outer_name,
+                "category": inner.get("类型") or inner.get("类别") or inner.get("学习类型") or inner.get("category") or inner.get("type"),
+                "core_idea": inner.get("核心思想") or inner.get("核心定义") or inner.get("定义") or inner.get("definition") or inner.get("core_idea"),
+                "key_steps": inner.get("关键步骤") or inner.get("运行机制") or inner.get("步骤") or inner.get("steps") or inner.get("process"),
+                "advantages": features.get("优点") or pro_con.get("优点") or inner.get("优点") or inner.get("advantages"),
+                "disadvantages": features.get("缺点") or pro_con.get("缺点") or inner.get("缺点") or inner.get("局限") or inner.get("limitations") or inner.get("disadvantages"),
+                "visualization_data": inner.get("visualization_data") or inner.get("可视化数据"),
+            }
+
+    return data
 
 
 def _try_parse_json(text: str) -> dict[str, Any] | None:

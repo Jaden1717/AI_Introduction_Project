@@ -13,6 +13,17 @@ def has_knn_visualization(data: dict[str, Any]) -> bool:
     return isinstance(sample_points, list) and len(sample_points) > 0 and isinstance(new_point, dict)
 
 
+def resolve_knn_visualization_data(data: dict[str, Any], raw_answer: str) -> tuple[dict[str, Any], bool]:
+    if has_knn_visualization(data):
+        return data, False
+
+    lowered = raw_answer.lower()
+    knn_terms = ("knn", "k-nearest", "k nearest", "k近邻", "k-近邻", "最近邻")
+    if any(term in lowered for term in knn_terms):
+        return _fallback_knn_visualization_data(), True
+    return data, False
+
+
 def build_knn_figure(data: dict[str, Any], neighbor_count: int = 3):
     """Build a Plotly scatter chart for KNN-style visualization data."""
 
@@ -120,3 +131,19 @@ def _nearest_neighbors(points: list[Any], new_point: dict[str, Any], neighbor_co
 
     distances.sort(key=lambda item: item[0])
     return [point for _, point in distances[: max(0, neighbor_count)]]
+
+
+def _fallback_knn_visualization_data() -> dict[str, Any]:
+    return {
+        "x_axis_label": "特征 1",
+        "y_axis_label": "特征 2",
+        "sample_points": [
+            {"x": 1.0, "y": 1.2, "label": "A 类"},
+            {"x": 1.3, "y": 1.5, "label": "A 类"},
+            {"x": 1.8, "y": 1.1, "label": "A 类"},
+            {"x": 4.1, "y": 3.7, "label": "B 类"},
+            {"x": 4.6, "y": 4.4, "label": "B 类"},
+            {"x": 5.0, "y": 3.9, "label": "B 类"},
+        ],
+        "new_point": {"x": 2.1, "y": 1.7, "predicted_label": "A 类"},
+    }

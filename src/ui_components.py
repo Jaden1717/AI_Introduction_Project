@@ -11,7 +11,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from src.response_parser import ParsedConcept
-from src.visualizations import build_knn_figure, has_knn_visualization
+from src.visualizations import build_knn_figure, resolve_knn_visualization_data
 
 
 def inject_page_style() -> None:
@@ -521,9 +521,11 @@ def render_concept(parsed: ParsedConcept) -> None:
 
 def render_visualization(parsed: ParsedConcept, neighbor_count: int = 3) -> None:
     st.subheader("可视化展示")
-    visualization_data = parsed.visualization_data
+    visualization_data, used_fallback = resolve_knn_visualization_data(parsed.visualization_data, parsed.raw_answer)
 
-    if has_knn_visualization(visualization_data):
+    if visualization_data:
+        if used_fallback:
+            st.warning("模型回答没有包含可绘图坐标点，当前使用 KNN 教学示例数据生成可视化。")
         st.plotly_chart(build_knn_figure(visualization_data, neighbor_count=neighbor_count), use_container_width=True)
         new_point = visualization_data.get("new_point", {})
         predicted_label = new_point.get("predicted_label") or new_point.get("label")

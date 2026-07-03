@@ -7,6 +7,7 @@ class PromptBuilderTest(unittest.TestCase):
     def test_prompt_requires_markdown_sections_and_latex(self):
         prompt = build_teaching_prompt("KNN", k_value=3, visualization_mode="KNN 散点图")
 
+        self.assertIn("必须回答用户输入的具体概念", prompt)
         self.assertIn("## 📌 核心定义", prompt)
         self.assertIn("## ⚙️ 运行机制", prompt)
         self.assertIn("## 💡 典型应用场景", prompt)
@@ -21,8 +22,15 @@ class PromptBuilderTest(unittest.TestCase):
         self.assertIn("visualization_data", prompt)
         self.assertIn("sample_points", prompt)
         self.assertIn("new_point", prompt)
+        self.assertIn("不要使用中文字段名", prompt)
+        self.assertIn('"algorithm_name"', prompt)
+
+    def test_non_knn_prompt_does_not_mention_knn_visualization(self):
+        prompt = build_teaching_prompt("反向传播", k_value=5, visualization_mode="自动")
+
+        self.assertNotIn("sample_points", prompt)
+        self.assertNotIn("KNN", prompt)
 
 
 if __name__ == "__main__":
     unittest.main()
-

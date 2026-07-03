@@ -1,6 +1,6 @@
 import unittest
 
-from src.visualizations import build_knn_figure, has_knn_visualization
+from src.visualizations import build_knn_figure, has_knn_visualization, resolve_knn_visualization_data
 
 
 class VisualizationsTest(unittest.TestCase):
@@ -13,6 +13,13 @@ class VisualizationsTest(unittest.TestCase):
         data = {"sample_points": [], "new_point": {"x": 3, "y": 4}}
 
         self.assertFalse(has_knn_visualization(data))
+
+    def test_uses_fallback_knn_visualization_when_model_omits_points(self):
+        data, is_fallback = resolve_knn_visualization_data({}, "KNN算法是一种K-最近邻分类方法。")
+
+        self.assertTrue(is_fallback)
+        self.assertTrue(has_knn_visualization(data))
+        self.assertEqual(data["new_point"]["predicted_label"], "A 类")
 
     def test_builds_figure_with_sample_and_new_point_traces(self):
         data = {
