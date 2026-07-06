@@ -71,6 +71,35 @@ class PromptBuilderTest(unittest.TestCase):
         self.assertNotIn("neural_network", prompt)
         self.assertIn("卷积核扫描", prompt)
 
+    def test_material_concepts_are_available_as_examples(self):
+        for concept_name in ("A* 搜索", "Minimax 博弈", "过拟合与欠拟合", "PEAS 智能体", "RAG 检索增强"):
+            self.assertIn(concept_name, EXAMPLE_QUESTIONS)
+
+    def test_a_star_prompt_uses_course_formula_and_search_terms(self):
+        prompt = build_teaching_prompt(EXAMPLE_QUESTIONS["A* 搜索"], k_value=5, visualization_mode="自动")
+
+        self.assertIn("目标概念：A* 搜索", prompt)
+        self.assertIn("用户概念或问题：A* 搜索", prompt)
+        self.assertIn("f(n)=g(n)+h(n)", prompt)
+        self.assertIn("OPEN", prompt)
+        self.assertNotIn("sample_points", prompt)
+
+    def test_rag_prompt_uses_retrieval_flow(self):
+        prompt = build_teaching_prompt(EXAMPLE_QUESTIONS["RAG 检索增强"], k_value=5, visualization_mode="自动")
+
+        self.assertIn("目标概念：RAG 检索增强", prompt)
+        self.assertIn("分块", prompt)
+        self.assertIn("Embedding", prompt)
+        self.assertIn("向量库", prompt)
+
+    def test_overfitting_prompt_uses_comparison_template(self):
+        prompt = build_teaching_prompt(EXAMPLE_QUESTIONS["过拟合与欠拟合"], k_value=5, visualization_mode="自动")
+
+        self.assertIn("目标概念：过拟合与欠拟合", prompt)
+        self.assertIn("欠拟合", prompt)
+        self.assertIn("正常拟合", prompt)
+        self.assertIn("过拟合", prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

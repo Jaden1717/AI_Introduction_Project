@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-PROMPT_TEMPLATE_VERSION = "concept-scoped-v4"
+PROMPT_TEMPLATE_VERSION = "concept-scoped-v5"
 
 
 def build_teaching_prompt(concept: str, k_value: int = 3, visualization_mode: str = "自动") -> str:
@@ -82,6 +82,46 @@ def _visualization_instruction(concept: str, k_value: int, visualization_mode: s
 - 不要加入其他算法或无关示例。
 """.strip()
 
+    if _contains_any(lowered, ("a*", "a star", "a-star", "astar", "启发式搜索")):
+        return """
+- 本问题适合用 Mermaid.js 展示搜索树和节点扩展顺序。
+- 必须解释评估函数 f(n)=g(n)+h(n)，并说明 g(n)、h(n)、OPEN、CLOSED 的含义。
+- Mermaid 图请围绕当前概念组织为：起点 --> OPEN 候选节点 --> 选择最小 f 值节点 --> CLOSED 已扩展集合 --> 目标。
+- 不要加入其他算法或无关示例。
+""".strip()
+
+    if _contains_any(lowered, ("minimax", "α-β", "alpha-beta", "博弈", "剪枝")):
+        return """
+- 本问题适合用 Mermaid.js 展示 MAX/MIN 轮流选择的博弈树。
+- 必须解释 MAX 最大化收益、MIN 最小化收益，以及 α-β 剪枝如何跳过无意义分支。
+- Mermaid 图请围绕当前概念组织为：MAX 节点 --> MIN 节点 --> 叶子估值 --> 回传最优值 --> 剪枝。
+- 不要加入其他算法或无关示例。
+""".strip()
+
+    if _contains_any(lowered, ("过拟合", "欠拟合", "overfitting", "underfitting")):
+        return """
+- 本问题适合用 Mermaid.js 展示三种拟合状态的对比。
+- Mermaid 图请围绕当前概念组织为：欠拟合 --> 正常拟合 --> 过拟合，并解释训练误差和测试误差的差异。
+- 回答中请包含缓解方案：正则化、增加训练数据、早停、降低模型复杂度。
+- 不要加入其他算法或无关示例。
+""".strip()
+
+    if _contains_any(lowered, ("peas", "智能体", "agent")):
+        return """
+- 本问题适合用 Mermaid.js 展示 PEAS 四要素关系。
+- Mermaid 图请围绕当前概念组织为：Performance 性能指标、Environment 环境、Actuator 执行器、Sensor 传感器。
+- 请用一个课堂案例说明四要素如何对应。
+- 不要加入其他算法或无关示例。
+""".strip()
+
+    if _contains_any(lowered, ("rag", "检索增强", "retrieval augmented", "向量数据库", "embedding")):
+        return """
+- 本问题适合用 Mermaid.js 展示 RAG 检索增强生成流程。
+- Mermaid 图请围绕当前概念组织为：文档分块 --> Embedding 向量化 --> 向量库检索 --> 检索上下文 + Prompt --> LLM 生成回答。
+- 必须说明 RAG 为什么能限制模型输出范围、减少幻觉。
+- 不要加入其他算法或无关示例。
+""".strip()
+
     if _contains_any(lowered, ("神经网络", "neural network", "神经元")):
         return """
 - 本问题适合用 Mermaid.js 展示层级结构。
@@ -107,6 +147,11 @@ def _infer_target_concept(concept: str) -> str:
         ("决策树", ("决策树", "decision tree")),
         ("反向传播", ("反向传播", "backprop", "back propagation", "back-propagation")),
         ("CNN 卷积", ("cnn", "卷积神经网络", "卷积核", "卷积")),
+        ("A* 搜索", ("a*", "a star", "a-star", "astar", "启发式搜索")),
+        ("Minimax 博弈", ("minimax", "α-β", "alpha-beta", "博弈", "剪枝")),
+        ("过拟合与欠拟合", ("过拟合", "欠拟合", "overfitting", "underfitting")),
+        ("PEAS 智能体", ("peas", "智能体", "agent")),
+        ("RAG 检索增强", ("rag", "检索增强", "retrieval augmented", "向量数据库", "embedding")),
         ("Prompt 工程", ("prompt 工程", "prompt engineering", "提示词工程", "prompt")),
     )
     for target, terms in concept_rules:

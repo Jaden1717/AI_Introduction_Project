@@ -72,6 +72,83 @@ graph TD
             True,
         )
 
+    if _contains_any(text, ("a*", "a star", "a-star", "astar", "启发式搜索")):
+        return (
+            """
+graph TD
+    A[起点] --> B[OPEN: 待扩展节点]
+    B --> C[计算每个节点 f=g+h]
+    C --> D{选择最小 f 值节点}
+    D --> E[CLOSED: 已扩展集合]
+    E --> F{是否到达目标}
+    F -->|否| B
+    F -->|是| G[输出最优路径]
+""".strip(),
+            True,
+        )
+
+    if _contains_any(text, ("minimax", "α-β", "alpha-beta", "博弈", "剪枝")):
+        return (
+            """
+graph TD
+    A[MAX: 选择最大收益] --> B[MIN: 对手选择最小收益]
+    A --> C[MIN: 对手选择最小收益]
+    B --> D[叶子估值 3]
+    B --> E[叶子估值 5]
+    C --> F[叶子估值 2]
+    C --> G[α-β 剪枝: 跳过无意义分支]
+    D --> H[回传最优值]
+    E --> H
+    F --> H
+""".strip(),
+            True,
+        )
+
+    if _contains_any(text, ("过拟合", "欠拟合", "overfitting", "underfitting")):
+        return (
+            """
+graph TD
+    A[欠拟合: 模型过简单] --> B[训练误差高]
+    A --> C[测试误差高]
+    D[正常拟合: 捕捉主要规律] --> E[训练/测试误差较低且接近]
+    F[过拟合: 记住噪声] --> G[训练误差低]
+    F --> H[测试误差高]
+    H --> I[缓解: 正则化/更多数据/早停/降低复杂度]
+""".strip(),
+            True,
+        )
+
+    if _contains_any(text, ("peas", "智能体", "agent")):
+        return (
+            """
+graph TD
+    A[PEAS 智能体描述框架] --> B[P: Performance 性能指标]
+    A --> C[E: Environment 环境]
+    A --> D[A: Actuator 执行器]
+    A --> E[S: Sensor 传感器]
+    E --> F[感知环境状态]
+    F --> G[智能体决策]
+    G --> D
+    D --> C
+""".strip(),
+            True,
+        )
+
+    if _contains_any(text, ("rag", "检索增强", "retrieval augmented", "向量数据库", "embedding")):
+        return (
+            """
+graph TD
+    A[课程文档分块] --> B[Embedding 向量化]
+    B --> C[写入向量库]
+    D[用户问题] --> E[问题向量化]
+    E --> F[向量库检索相关片段]
+    C --> F
+    F --> G[检索上下文 + Prompt]
+    G --> H[LLM 生成课程化回答]
+""".strip(),
+            True,
+        )
+
     if _contains_any(text, ("prompt 工程", "prompt engineering", "提示词工程", "prompt")):
         return (
             """
