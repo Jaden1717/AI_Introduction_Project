@@ -1,7 +1,7 @@
 import unittest
 
 
-from src.response_parser import ParsedConcept, parse_backend_payload
+from src.response_parser import ParsedConcept, parse_backend_payload, resolve_display_name
 
 
 class ResponseParserTest(unittest.TestCase):
@@ -36,6 +36,12 @@ class ResponseParserTest(unittest.TestCase):
         self.assertEqual(parsed.algorithm_name, "未识别结构化概念")
         self.assertEqual(parsed.raw_answer, "KNN 是一种基于距离的监督学习算法。")
         self.assertFalse(parsed.is_structured)
+
+    def test_unrecognized_name_falls_back_to_selected_concept(self):
+        self.assertEqual(resolve_display_name("未识别结构化概念", "决策树"), "决策树")
+
+    def test_structured_name_has_priority_over_selected_concept(self):
+        self.assertEqual(resolve_display_name("Decision Tree", "决策树"), "Decision Tree")
 
     def test_missing_answer_raises_value_error(self):
         with self.assertRaisesRegex(ValueError, "answer"):

@@ -10,7 +10,7 @@ import textwrap
 import streamlit as st
 import streamlit.components.v1 as components
 
-from src.response_parser import ParsedConcept
+from src.response_parser import ParsedConcept, resolve_display_name
 from src.visualizations import build_knn_figure, resolve_knn_visualization_data, resolve_mermaid_visualization_code
 
 
@@ -493,8 +493,9 @@ def render_feature_cards() -> None:
     components.html(textwrap.dedent(html), height=230, scrolling=False)
 
 
-def render_concept(parsed: ParsedConcept) -> None:
-    st.markdown(f'<div class="concept-title"><h2>{parsed.algorithm_name}</h2></div>', unsafe_allow_html=True)
+def render_concept(parsed: ParsedConcept, concept_hint: str = "") -> None:
+    display_name = resolve_display_name(parsed.algorithm_name, concept_hint)
+    st.markdown(f'<div class="concept-title"><h2>{display_name}</h2></div>', unsafe_allow_html=True)
 
     if parsed.category:
         st.caption(f"类别：{parsed.category}")

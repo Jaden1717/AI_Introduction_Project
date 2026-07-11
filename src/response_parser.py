@@ -8,6 +8,9 @@ import re
 from typing import Any
 
 
+FALLBACK_CONCEPT_NAMES = {"", "未识别结构化概念", "未命名概念"}
+
+
 @dataclass(frozen=True)
 class ParsedConcept:
     algorithm_name: str
@@ -21,6 +24,16 @@ class ParsedConcept:
     visualization_data: dict[str, Any] = field(default_factory=dict)
     parsed_json: dict[str, Any] = field(default_factory=dict)
     mermaid_code: str = ""
+
+
+def resolve_display_name(parsed_name: str, concept_hint: str) -> str:
+    """Prefer a parsed concept name, falling back to the user's selection."""
+
+    name = str(parsed_name or "").strip()
+    hint = str(concept_hint or "").strip()
+    if name in FALLBACK_CONCEPT_NAMES and hint:
+        return hint
+    return name or "未命名概念"
 
 
 def parse_backend_payload(payload: dict[str, Any]) -> ParsedConcept:

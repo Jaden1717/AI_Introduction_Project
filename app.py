@@ -186,11 +186,11 @@ def _display_payload(payload: dict, k_value: int) -> None:
 
     with tab_explain:
         with st.container(border=True):
-            render_concept(parsed)
+            render_concept(parsed, concept_hint=st.session_state.selected_concept)
 
     with tab_visual:
         with st.container(border=True):
-            render_visualization(parsed, neighbor_count=k_value, concept_hint=st.session_state.question)
+            render_visualization(parsed, neighbor_count=k_value, concept_hint=st.session_state.selected_concept)
 
     with tab_debug:
         with st.container(border=True):
