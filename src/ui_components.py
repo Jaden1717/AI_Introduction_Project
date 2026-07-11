@@ -11,7 +11,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from src.response_parser import ParsedConcept, resolve_display_name
-from src.visualizations import build_knn_figure, resolve_knn_visualization_data, resolve_mermaid_visualization_code
+from src.visualizations import build_concept_flow_figure, build_knn_figure, resolve_knn_visualization_data
 
 
 def inject_page_style() -> None:
@@ -522,28 +522,38 @@ def render_concept(parsed: ParsedConcept, concept_hint: str = "") -> None:
 
 def render_visualization(parsed: ParsedConcept, neighbor_count: int = 3, concept_hint: str = "") -> None:
     st.subheader("可视化展示")
-    visualization_data, used_fallback = resolve_knn_visualization_data(parsed.visualization_data, parsed.raw_answer)
+    visualization_data, used_fallback = resolve_knn_visualization_data(
+        parsed.visualization_data,
+        parsed.raw_answer,
+        concept_hint=concept_hint,
+    )
 
     if visualization_data:
         if used_fallback:
             st.warning("模型回答没有包含可绘图坐标点，当前使用 KNN 教学示例数据生成可视化。")
-        st.plotly_chart(build_knn_figure(visualization_data, neighbor_count=neighbor_count), use_container_width=True)
+        st.plotly_chart(
+            build_knn_figure(visualization_data, neighbor_count=neighbor_count),
+            use_container_width=True,
+            config={"displayModeBar": True, "scrollZoom": True},
+        )
         new_point = visualization_data.get("new_point", {})
         predicted_label = new_point.get("predicted_label") or new_point.get("label")
         if predicted_label:
             st.success(f"预测类别：{predicted_label}")
         return
 
-    mermaid_code, used_mermaid_fallback = resolve_mermaid_visualization_code(
-        parsed.mermaid_code,
-        concept_hint=concept_hint,
-        raw_answer=parsed.raw_answer,
-        algorithm_name=parsed.algorithm_name,
-    )
-    if mermaid_code:
-        if used_mermaid_fallback:
-            st.warning("模型回答没有包含 Mermaid 结构图，当前使用前端教学模板生成可视化。")
-        render_mermaid(mermaid_code)
+    if parsed.mermaid_code:
+        render_mermaid(parsed.mermaid_code)
+        return
+
+    local_figure = build_concept_flow_figure(concept_hint)
+    if local_figure is not None:
+        st.info("模型回答没有包含可用图表数据，当前显示本地交互式教学图。")
+        st.plotly_chart(
+            local_figure,
+            use_container_width=True,
+            config={"displayModeBar": True, "scrollZoom": True},
+        )
         return
 
     st.markdown(

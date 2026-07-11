@@ -1,9 +1,23 @@
 import unittest
+from pathlib import Path
 
+from src.examples import EXAMPLE_QUESTIONS
 from src.ui_components import build_feature_cards_markup, build_page_css
 
 
 class FeatureCardsTest(unittest.TestCase):
+    def test_original_five_concept_choices_are_unchanged(self):
+        self.assertEqual(
+            list(EXAMPLE_QUESTIONS),
+            ["KNN 分类", "决策树", "反向传播", "CNN 卷积", "Prompt 工程"],
+        )
+
+    def test_visualization_renderer_uses_local_plotly_fallback(self):
+        source = Path("src/ui_components.py").read_text(encoding="utf-8")
+
+        self.assertIn("build_concept_flow_figure", source)
+        self.assertIn('config={"displayModeBar": True, "scrollZoom": True}', source)
+
     def test_feature_cards_markup_contains_project_specific_cards(self):
         markup = build_feature_cards_markup()
 

@@ -154,11 +154,15 @@ def has_knn_visualization(data: dict[str, Any]) -> bool:
     return isinstance(sample_points, list) and len(sample_points) > 0 and isinstance(new_point, dict)
 
 
-def resolve_knn_visualization_data(data: dict[str, Any], raw_answer: str) -> tuple[dict[str, Any], bool]:
+def resolve_knn_visualization_data(
+    data: dict[str, Any],
+    raw_answer: str,
+    concept_hint: str = "",
+) -> tuple[dict[str, Any], bool]:
     if has_knn_visualization(data):
         return data, False
 
-    lowered = raw_answer.lower()
+    lowered = (concept_hint or raw_answer).lower()
     knn_terms = ("knn", "k-nearest", "k nearest", "k近邻", "k-近邻", "最近邻")
     if any(term in lowered for term in knn_terms):
         return _fallback_knn_visualization_data(), True

@@ -39,6 +39,16 @@ class VisualizationsTest(unittest.TestCase):
         self.assertTrue(has_knn_visualization(data))
         self.assertEqual(data["new_point"]["predicted_label"], "A 类")
 
+    def test_non_knn_selection_does_not_use_knn_fallback_from_wrong_answer(self):
+        data, is_fallback = resolve_knn_visualization_data(
+            {},
+            "这段偏题回答错误地介绍了 KNN。",
+            concept_hint="决策树",
+        )
+
+        self.assertFalse(is_fallback)
+        self.assertEqual(data, {})
+
     def test_builds_figure_with_sample_and_new_point_traces(self):
         data = {
             "x_axis_label": "特征 1",
