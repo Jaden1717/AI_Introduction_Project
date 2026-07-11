@@ -1,6 +1,7 @@
 import unittest
 
 from src.visualizations import (
+    build_concept_flow_figure,
     build_knn_figure,
     has_knn_visualization,
     resolve_knn_visualization_data,
@@ -9,6 +10,18 @@ from src.visualizations import (
 
 
 class VisualizationsTest(unittest.TestCase):
+    def test_builds_local_flow_figure_for_each_non_knn_concept(self):
+        for concept in ("决策树", "反向传播", "CNN 卷积", "Prompt 工程"):
+            with self.subTest(concept=concept):
+                figure = build_concept_flow_figure(concept)
+                self.assertIsNotNone(figure)
+                self.assertGreaterEqual(len(figure.data), 2)
+                self.assertEqual(figure.layout.dragmode, "pan")
+                self.assertEqual(figure.data[-1].hoverinfo, "text")
+
+    def test_unknown_concept_has_no_local_flow_figure(self):
+        self.assertIsNone(build_concept_flow_figure("未知概念"))
+
     def test_detects_knn_visualization_data(self):
         data = {"sample_points": [{"x": 1, "y": 2, "label": "A"}], "new_point": {"x": 3, "y": 4}}
 

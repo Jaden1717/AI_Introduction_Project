@@ -7,6 +7,147 @@ import math
 from typing import Any
 
 
+CONCEPT_FLOW_SPECS = {
+    "decision_tree": {
+        "aliases": ("决策树", "decision tree"),
+        "title": "决策树：从条件判断到预测结果",
+        "nodes": (
+            ("root", "根节点", "选择信息增益较高的特征作为第一次划分。", 0.0, 2.0),
+            ("test", "条件判断", "根据特征阈值将样本分配到不同分支。", 0.0, 1.0),
+            ("left", "满足条件", "进入满足当前判断条件的样本子集。", -1.0, 0.0),
+            ("right", "不满足条件", "进入不满足当前判断条件的样本子集。", 1.0, 0.0),
+            ("leaf_a", "叶节点 A", "输出该分支对应的类别或预测值。", -1.0, -1.0),
+            ("leaf_b", "叶节点 B", "输出另一分支对应的类别或预测值。", 1.0, -1.0),
+        ),
+        "edges": (("root", "test"), ("test", "left"), ("test", "right"), ("left", "leaf_a"), ("right", "leaf_b")),
+    },
+    "backpropagation": {
+        "aliases": ("反向传播", "backprop", "back propagation", "back-propagation"),
+        "title": "反向传播：误差与梯度如何流动",
+        "nodes": (
+            ("forward", "前向计算", "输入经过网络得到预测结果。", 0.0, 0.0),
+            ("loss", "计算损失", "比较预测值与真实值，得到损失函数。", 1.2, 0.0),
+            ("gradient", "计算梯度", "利用链式法则计算损失对参数的梯度。", 2.4, 0.0),
+            ("backward", "反向传递", "梯度从输出端向前逐层传播。", 1.8, -1.2),
+            ("update", "更新参数", "按学习率调整权重和偏置。", 0.6, -1.2),
+        ),
+        "edges": (("forward", "loss"), ("loss", "gradient"), ("gradient", "backward"), ("backward", "update"), ("update", "forward")),
+    },
+    "cnn": {
+        "aliases": ("cnn", "卷积神经网络", "卷积核", "卷积"),
+        "title": "CNN 卷积：从图像到特征",
+        "nodes": (
+            ("input", "图像输入", "输入由像素或上一层特征图组成。", 0.0, 0.0),
+            ("kernel", "卷积核扫描", "卷积核在局部区域滑动并执行加权求和。", 1.2, 0.0),
+            ("feature", "生成特征图", "不同卷积核提取边缘、纹理等局部模式。", 2.4, 0.0),
+            ("pool", "池化降维", "压缩空间尺寸并保留主要响应。", 3.6, 0.0),
+            ("output", "分类输出", "高层特征用于分类或识别任务。", 4.8, 0.0),
+        ),
+        "edges": (("input", "kernel"), ("kernel", "feature"), ("feature", "pool"), ("pool", "output")),
+    },
+    "prompt_engineering": {
+        "aliases": ("prompt 工程", "prompt engineering", "提示词工程", "prompt"),
+        "title": "Prompt 工程：约束、生成与迭代",
+        "nodes": (
+            ("goal", "明确目标", "说明模型需要完成的具体任务。", 0.0, 0.0),
+            ("context", "补充上下文", "提供角色、背景、受众和必要知识。", 1.2, 0.0),
+            ("format", "限定格式", "约束输出结构、字段和表达方式。", 2.4, 0.0),
+            ("answer", "观察回答", "检查准确性、完整性和格式遵循情况。", 3.6, 0.0),
+            ("iterate", "迭代优化", "根据结果修改指令并再次测试。", 1.8, -1.2),
+        ),
+        "edges": (("goal", "context"), ("context", "format"), ("format", "answer"), ("answer", "iterate"), ("iterate", "goal")),
+    },
+}
+
+
+def build_concept_flow_figure(concept_hint: str):
+    """Build a local interactive teaching diagram for a supported concept."""
+
+    import plotly.graph_objects as go
+
+    lowered = str(concept_hint or "").lower()
+    matched = next(
+        ((key, spec) for key, spec in CONCEPT_FLOW_SPECS.items() if _contains_any(lowered, spec["aliases"])),
+        None,
+    )
+    if matched is None:
+        return None
+
+    key, spec = matched
+    nodes = {node[0]: node for node in spec["nodes"]}
+    edge_x: list[float | None] = []
+    edge_y: list[float | None] = []
+    annotations: list[dict[str, Any]] = []
+    for source_id, target_id in spec["edges"]:
+        source = nodes[source_id]
+        target = nodes[target_id]
+        edge_x.extend([source[3], target[3], None])
+        edge_y.extend([source[4], target[4], None])
+        annotations.append(
+            {
+                "x": target[3],
+                "y": target[4],
+                "ax": source[3],
+                "ay": source[4],
+                "xref": "x",
+                "yref": "y",
+                "axref": "x",
+                "ayref": "y",
+                "showarrow": True,
+                "arrowhead": 2,
+                "arrowsize": 1,
+                "arrowwidth": 1.5,
+                "arrowcolor": "rgba(125, 211, 252, 0.72)",
+            }
+        )
+
+    palette = ["#2962ff", "#ff3d77", "#06b6d4", "#a78bfa", "#ff9d3c", "#34d399"]
+    figure = go.Figure()
+    figure.add_trace(
+        go.Scatter(
+            x=edge_x,
+            y=edge_y,
+            mode="lines",
+            line={"color": "rgba(125, 211, 252, 0.45)", "width": 2},
+            hoverinfo="skip",
+            showlegend=False,
+        )
+    )
+    figure.add_trace(
+        go.Scatter(
+            x=[node[3] for node in spec["nodes"]],
+            y=[node[4] for node in spec["nodes"]],
+            mode="markers+text",
+            text=[node[1] for node in spec["nodes"]],
+            textposition="bottom center",
+            hovertext=[f"<b>{node[1]}</b><br>{node[2]}" for node in spec["nodes"]],
+            hoverinfo="text",
+            marker={
+                "size": 34,
+                "color": [palette[index % len(palette)] for index, _ in enumerate(spec["nodes"])],
+                "line": {"width": 2, "color": "#f8fafc"},
+            },
+            textfont={"color": "#f8fafc", "size": 13},
+            showlegend=False,
+        )
+    )
+    figure.update_layout(
+        title=spec["title"],
+        height=480,
+        margin={"l": 35, "r": 35, "t": 65, "b": 50},
+        paper_bgcolor="#0f1117",
+        plot_bgcolor="#0f1117",
+        font={"color": "#f8fafc"},
+        dragmode="pan",
+        hovermode="closest",
+        annotations=annotations,
+        uirevision=f"concept-flow-{key}",
+    )
+    figure.update_xaxes(visible=False, fixedrange=False)
+    figure.update_yaxes(visible=False, fixedrange=False, scaleanchor="x", scaleratio=1)
+    return figure
+
+
 def has_knn_visualization(data: dict[str, Any]) -> bool:
     sample_points = data.get("sample_points")
     new_point = data.get("new_point")
