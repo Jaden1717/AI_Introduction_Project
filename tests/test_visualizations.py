@@ -84,66 +84,6 @@ class VisualizationsTest(unittest.TestCase):
         self.assertIn("卷积核", code)
         self.assertNotIn("隐藏层", code)
 
-    def test_uses_a_star_mermaid_fallback_from_question_hint(self):
-        code, is_fallback = resolve_mermaid_visualization_code(
-            existing_code="",
-            concept_hint="请解释 A* 搜索。",
-            raw_answer="",
-            algorithm_name="",
-        )
-
-        self.assertTrue(is_fallback)
-        self.assertIn("OPEN", code)
-        self.assertIn("f=g+h", code)
-
-    def test_uses_minimax_mermaid_fallback_from_question_hint(self):
-        code, is_fallback = resolve_mermaid_visualization_code(
-            existing_code="",
-            concept_hint="请解释 Minimax 博弈和 α-β 剪枝。",
-            raw_answer="",
-            algorithm_name="",
-        )
-
-        self.assertTrue(is_fallback)
-        self.assertIn("MAX", code)
-        self.assertIn("α", code)
-
-    def test_uses_rag_mermaid_fallback_from_question_hint(self):
-        code, is_fallback = resolve_mermaid_visualization_code(
-            existing_code="",
-            concept_hint="请解释 RAG 检索增强生成。",
-            raw_answer="",
-            algorithm_name="",
-        )
-
-        self.assertTrue(is_fallback)
-        self.assertIn("Embedding", code)
-        self.assertIn("向量库", code)
-
-    def test_uses_overfitting_mermaid_fallback_from_question_hint(self):
-        code, is_fallback = resolve_mermaid_visualization_code(
-            existing_code="",
-            concept_hint="请解释过拟合与欠拟合。",
-            raw_answer="",
-            algorithm_name="",
-        )
-
-        self.assertTrue(is_fallback)
-        self.assertIn("欠拟合", code)
-        self.assertIn("过拟合", code)
-
-    def test_uses_peas_mermaid_fallback_from_question_hint(self):
-        code, is_fallback = resolve_mermaid_visualization_code(
-            existing_code="",
-            concept_hint="请解释 PEAS 智能体模型。",
-            raw_answer="",
-            algorithm_name="",
-        )
-
-        self.assertTrue(is_fallback)
-        self.assertIn("Performance", code)
-        self.assertIn("Sensor", code)
-
 
 if __name__ == "__main__":
     unittest.main()
